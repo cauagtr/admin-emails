@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Assistente de E-mails — Administração</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --azul: #003366; --azul-medio: #004080; --dourado: #F5C400;
+    --bg: #f0f2f5; --card: #ffffff; --borda: #d0d5dd; --borda-suave: #e7eaf0;
+    --texto: #1a1a2e; --suave: #6b7280; --suave2: #94a3b8;
+    --micro: #2563EB; --micro-bg: #EFF6FF; --fgf: #D97706; --fgf-bg: #FFF7ED;
+    --ok: #15803D; --ok-bg: #DCFCE7; --ruim: #B91C1C; --ruim-bg: #FEE2E2; --alerta: #92400E; --alerta-bg: #FEF3C7;
+    --raio: 8px; --sombra: 0 1px 3px rgba(0,0,0,.08);
+  }
+  body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--texto); font-size: 14px; line-height: 1.5; }
+  button { font-family: inherit; }
+  header { background: var(--azul); color: #fff; padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 64px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .brasao { background: var(--dourado); color: var(--azul); font-weight: 700; font-size: 13px; width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .divisor { width: 1px; height: 36px; background: rgba(255,255,255,.2); }
+  header h1 { font-size: 15px; font-weight: 600; }
+  header .sub { font-size: 12px; color: rgba(255,255,255,.65); }
+  .hdr-dir { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 12px; color: rgba(255,255,255,.8); }
+  .selo { background: var(--dourado); color: var(--azul); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .btn-sair { background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  nav { background: var(--azul-medio); display: flex; gap: 2px; padding: 0 20px; overflow-x: auto; }
+  .aba { background: transparent; border: none; color: rgba(255,255,255,.65); padding: 14px 18px; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .aba:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .aba.ativa { color: var(--dourado); border-bottom-color: var(--dourado); }
+  main { max-width: 1900px; margin: 0 auto; padding: 22px 20px 60px; }
+  .card { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px; box-shadow: var(--sombra); }
+  .card + .card { margin-top: 16px; }
+  .card-titulo { font-size: 15px; font-weight: 600; color: var(--azul); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12.5px; color: var(--suave); margin-bottom: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--borda); background: #fff; color: var(--texto); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: #f8fafc; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-pri { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .btn-pri:hover { background: var(--azul-medio); }
+  .btn-perigo { background: #DC2626; border-color: #DC2626; color: #fff; }
+  .btn-perigo:hover { background: #B91C1C; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], select, textarea {
+    font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 7px; background: #fff; color: var(--texto); }
+  input[type=color] { width: 40px; height: 32px; border: 1px solid var(--borda); border-radius: 6px; padding: 2px; background: #fff; cursor: pointer; }
+  label.rot { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+  .linha-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .alerta { padding: 11px 14px; border-radius: 8px; font-size: 12.5px; line-height: 1.55; }
+  .alerta-info { background: #EFF6FF; color: #1E3A8A; border: 1px solid #BFDBFE; }
+  .alerta-aviso { background: var(--alerta-bg); color: var(--alerta); border: 1px solid #FCD34D; }
+  .alerta-erro { background: var(--ruim-bg); color: var(--ruim); border: 1px solid #FCA5A5; }
+  .alerta-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86EFAC; }
+  .vazio { padding: 40px; text-align: center; color: var(--suave); }
+
+  .ajuda { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; min-width: 15px; border-radius: 50%;
+    background: rgba(100,116,139,.18); color: #64748b; font-size: 10px; font-weight: 700; cursor: help; margin-left: 5px; vertical-align: middle;
+    font-family: 'IBM Plex Sans', sans-serif; line-height: 1; text-transform: none; letter-spacing: 0; }
+  .ajuda:hover, .ajuda:focus { background: var(--azul); color: #fff; outline: none; }
+  #dica { position: fixed; z-index: 9500; max-width: 320px; background: #1e293b; color: #f1f5f9; font-size: 12px; line-height: 1.55; padding: 10px 13px;
+    border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.3); pointer-events: none; display: none; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  @media print { .ajuda { display: none !important; } }
+  /* LOGIN */
+  #tela-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, #003366 0%, #004080 60%, #0b4f8c 100%); }
+  .login-box { background: #fff; border-radius: 12px; padding: 32px; width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .login-box h2 { font-size: 18px; color: var(--azul); margin: 14px 0 4px; }
+  .login-box p { font-size: 12.5px; color: var(--suave); margin-bottom: 18px; }
+  .login-box input { width: 100%; margin-bottom: 12px; padding: 10px 12px; }
+  .login-box .btn { width: 100%; justify-content: center; padding: 11px; }
+
+  /* FILTROS */
+  .barra-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg button { border: none; background: transparent; padding: 7px 14px; font-size: 13px; cursor: pointer; color: #334155; border-right: 1px solid var(--borda); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--azul); color: #fff; font-weight: 600; }
+  .ms-wrap { position: relative; }
+  .ms-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; color: #1f2937; }
+  .ms-btn.parcial { border-color: #2563EB; background: #EFF6FF; color: #1E40AF; font-weight: 600; }
+  .ms-painel { position: absolute; z-index: 300; top: calc(100% + 4px); left: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 8px; min-width: 260px; max-height: 380px; overflow-y: auto; }
+  .ms-acoes { display: flex; gap: 6px; padding: 2px 2px 8px; border-bottom: 1px solid #eef0f3; margin-bottom: 6px; }
+  .ms-acoes button { flex: 1; font-size: 11.5px; padding: 4px 6px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f8fafc; cursor: pointer; }
+  .ms-grupo { font-size: 10.5px; font-weight: 700; color: var(--suave2); text-transform: uppercase; letter-spacing: .5px; padding: 6px 6px 2px; }
+  .ms-opcao { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; font-size: 12.5px; cursor: pointer; user-select: none; }
+  .ms-opcao:hover { background: #f1f5f9; }
+  .periodo { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #475569; }
+  .chip-sis { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 10px; letter-spacing: .3px; }
+  .chip-micro { background: var(--micro-bg); color: var(--micro); }
+  .chip-fgf { background: var(--fgf-bg); color: var(--fgf); }
+
+  /* KPIs */
+  .kpi-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: #fff; border: 1px solid var(--borda-suave); border-left: 4px solid var(--azul); border-radius: 8px; padding: 12px 14px; }
+  .kpi-rot { font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--suave); }
+  .kpi-val { font-size: 24px; font-weight: 700; color: var(--texto); line-height: 1.2; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.5px; color: var(--suave); margin-top: 2px; }
+  .lado-a-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .lado-a-lado { grid-template-columns: 1fr; } }
+  .bloco-sis { border: 1px solid var(--borda-suave); border-radius: 10px; padding: 14px; }
+  .bloco-sis h3 { font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+  /* TABELAS */
+  .tab-wrap { overflow-x: auto; border: 1px solid var(--borda-suave); border-radius: 8px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.t th { background: #f8fafc; text-align: left; font-weight: 600; color: #475569; padding: 8px 10px; border-bottom: 1px solid var(--borda-suave); white-space: nowrap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; }
+  table.t td { padding: 7px 10px; border-bottom: 1px solid #f1f3f6; vertical-align: middle; }
+  table.t tr:last-child td { border-bottom: none; }
+  table.t tr.total td { font-weight: 700; background: #f8fafc; border-top: 1px solid var(--borda-suave); }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.t tbody tr:hover td { background: #fafbfd; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .barra-mini { height: 6px; background: #eef2f7; border-radius: 3px; overflow: hidden; min-width: 60px; }
+  .barra-mini > span { display: block; height: 100%; border-radius: 3px; }
+  .bolinha { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  .tag-off { background: #F1F5F9; color: #64748B; }
+
+  /* RELATÓRIOS */
+  .rel-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .rel-item { border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; cursor: pointer; background: #fff; text-align: left; }
+  .rel-item:hover { border-color: var(--azul); }
+  .rel-item.on { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); background: #F5F8FF; }
+  .rel-item b { display: block; font-size: 13.5px; color: var(--azul); margin-bottom: 2px; }
+  .rel-item span { font-size: 12px; color: var(--suave); }
+  .bloco + .bloco { margin-top: 22px; }
+  .bloco-titulo { font-size: 14px; font-weight: 600; color: var(--azul); margin-bottom: 4px; }
+  .bloco-sub { font-size: 12px; color: var(--suave); margin-bottom: 10px; }
+  .notas { display: grid; gap: 8px; }
+  .nota { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: #F8FAFC; border: 1px solid var(--borda-suave); font-size: 13px; }
+  .nota-ico { font-size: 16px; line-height: 1.2; }
+  .grafico { width: 100%; overflow-x: auto; }
+  .grafico svg { width: 100%; height: auto; display: block; }
+  .g-grade { stroke: #eef1f5; stroke-width: 1; }
+  .g-eixo { font-size: 11px; fill: #94a3b8; font-family: 'IBM Plex Sans', sans-serif; }
+  .g-val { font-size: 11px; fill: #334155; font-weight: 600; font-family: 'IBM Plex Sans', sans-serif; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #475569; margin-top: 6px; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+
+  /* MODAL */
+  .modal-fundo { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 500; }
+  .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal.largo { max-width: 980px; }
+  .modal h3 { font-size: 16px; color: var(--azul); margin-bottom: 4px; }
+  .modal .m-sub { font-size: 12.5px; color: var(--suave); margin-bottom: 14px; }
+  .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .opcao-destino { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; cursor: pointer; margin-bottom: 8px; }
+  .opcao-destino:hover { background: #f8fafc; }
+  .opcao-destino input { margin-top: 3px; }
+  .opcao-destino b { display: block; font-size: 13px; }
+  .opcao-destino span { font-size: 12px; color: var(--suave); }
+  #toast { position: fixed; bottom: 22px; right: 22px; background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 900; display: none; max-width: 420px; }
+  #toast.erro { background: #991B1B; }
+  .carregando { padding: 50px; text-align: center; color: var(--suave); }
+  .spinner { width: 28px; height: 28px; border: 3px solid #e2e8f0; border-top-color: var(--azul); border-radius: 50%; animation: gira .8s linear infinite; margin: 0 auto 12px; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* IMPRESSÃO (PDF) — A4 deitado, só o relatório */
+  #area-impressao { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm 12mm 14mm; }
+    body { background: #fff; font-size: 10.5px; }
+    body > *:not(#area-impressao) { display: none !important; }
+    #area-impressao { display: block !important; }
+    .imp-cab { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #003366; padding-bottom: 6px; margin-bottom: 10px; }
+    .imp-cab h1 { font-size: 16px; color: #003366; }
+    .imp-cab .imp-meta { font-size: 9.5px; color: #475569; text-align: right; }
+    .imp-filtros { font-size: 9.5px; color: #475569; margin-bottom: 10px; }
+    .bloco { break-inside: avoid; page-break-inside: avoid; }
+    .bloco-tab { break-inside: auto; page-break-inside: auto; }
+    table.t tr { break-inside: avoid; }
+    table.t thead { display: table-header-group; }
+    .bloco + .bloco { margin-top: 12px; }
+    .bloco-titulo { font-size: 12px; }
+    table.t { font-size: 9.5px; }
+    table.t th { font-size: 8.5px; padding: 4px 6px; background: #eef2f7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.t td { padding: 3px 6px; }
+    .tab-wrap { border: 1px solid #cbd5e1; overflow: visible; }
+    .kpi { padding: 7px 9px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kpi-val { font-size: 16px; }
+    .kpi-grade { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .lado-a-lado { grid-template-columns: 1fr 1fr; }
+    .nota { padding: 5px 8px; font-size: 10px; }
+    .grafico svg { max-height: 62mm; }
+    .quebra { page-break-before: always; break-before: page; }
+    .imp-rodape { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8.5px; color: #94a3b8; text-align: center; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div id="tela-login" style="display:none">
+  <div class="login-box">
+    <div class="brasao">✉️</div>
+    <h2>Assistente de E-mails</h2>
+    <p>Banco do Empreendedor · administração da extensão do Expresso</p>
+    <form onsubmit="event.preventDefault(); entrar()">
+      <label class="rot" for="login-email">E-mail</label>
+      <input type="email" id="login-email" autocomplete="username" required/>
+      <label class="rot" for="login-senha">Senha</label>
+      <input type="password" id="login-senha" autocomplete="current-password" required/>
+      <div id="login-erro" class="alerta alerta-erro" style="display:none;margin-bottom:12px"></div>
+      <button class="btn btn-pri" id="btn-entrar" type="submit">Entrar</button>
+      <div style="text-align:center;margin-top:12px"><a href="#" style="font-size:12.5px;color:var(--azul)" onclick="event.preventDefault(); esqueciSenha()">Esqueci minha senha</a></div>
+    </form>
+    <form id="form-nova-senha" style="display:none" onsubmit="event.preventDefault(); gravarNovaSenha()">
+      <div class="alerta alerta-info" style="margin-bottom:12px" id="nova-senha-msg">Crie a sua senha para entrar.</div>
+      <label class="rot" for="ns-1">Nova senha (mínimo 8 caracteres)</label>
+      <input type="password" id="ns-1" autocomplete="new-password" required minlength="8"/>
+      <label class="rot" for="ns-2">Repita a senha</label>
+      <input type="password" id="ns-2" autocomplete="new-password" required minlength="8"/>
+      <div id="ns-erro" class="alerta alerta-erro" style="display:none;margin-bottom:12px"></div>
+      <button class="btn btn-pri" id="btn-ns" type="submit">Salvar senha e entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <div class="brasao">✉️</div>
+    <div class="divisor"></div>
+    <div>
+      <h1>ASSISTENTE DE E-MAILS — Administração</h1>
+      <div class="sub">Banco do Empreendedor · tipos, respostas e áreas da extensão do Expresso</div>
+    </div>
+    <div class="hdr-dir">
+      <span id="hdr-usuario"></span>
+      <span id="hdr-perfil" style="font-size:11px;opacity:.8"></span>
+      <span class="selo">v1.0</span>
+      <button class="btn-sair" onclick="modalTrocarSenha()" title="Trocar minha senha">🔑 Senha</button>
+      <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+  </header>
+  <nav>
+    <button class="aba ativa" data-aba="tipos" onclick="irPara('tipos')">🗂️ Tipos e respostas</button>
+    <button class="aba" data-aba="areas" onclick="irPara('areas')">📇 Áreas e responsáveis</button>
+    <button class="aba" data-aba="extensao" onclick="irPara('extensao')">🧩 Extensão</button>
+    <button class="aba" data-aba="acessos" onclick="irPara('acessos')">🔐 Acessos</button>
+    <button class="aba" data-aba="log" onclick="irPara('log')">📜 Registro</button>
+  </nav>
+  <main>
+    <div id="conteudo"><div class="carregando"><div class="spinner"></div>Carregando…</div></div>
+  </main>
+</div>
+
+<div id="modal-raiz"></div>
+<div id="toast"></div>
+<div id="dica"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// ASSISTENTE DE E-MAILS — administração da extensão do Expresso
+// (tabelas be_* no Supabase; a extensão lê com a chave pública)
+// ════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://byvqsjhslfdblmiymksf.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5dnFzamhzbGZkYmxtaXlta3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzMTI1OTIsImV4cCI6MjA5MTg4ODU5Mn0.DcwRiV_CePS4KmOG9I7SmqMl83pLQthNvNYQClLdL_4'
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const ajuda = (txt, cls = '') => txt ? `<span class="ajuda ${cls}" tabindex="0" data-ajuda="${esc(txt)}">?</span>` : ''
+function toast(msg, erro) {
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.className = erro ? 'erro' : ''
+  t.style.display = 'block'
+  clearTimeout(toast._t)
+  toast._t = setTimeout(() => { t.style.display = 'none' }, erro ? 6000 : 3200)
+}
+function guardar(chave, valor) { try { sessionStorage.setItem(chave, valor) } catch(e) {} }
+function ler(chave) { try { return sessionStorage.getItem(chave) } catch(e) { return null } }
+function apagar(chave) { try { sessionStorage.removeItem(chave) } catch(e) {} }
+
+function guardar(chave, valor) { try { sessionStorage.setItem(chave, valor) } catch(e) {} }
+function ler(chave) { try { return sessionStorage.getItem(chave) } catch(e) { return null } }
+function apagar(chave) { try { sessionStorage.removeItem(chave) } catch(e) {} }
+
+// ════════════ LOGIN (Supabase Auth) ════════════
+let SESSAO = null   // { access_token, refresh_token, expira, email }
+
+async function authPost(caminho, corpo, token) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/${caminho}`, {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+    body: JSON.stringify(corpo || {}),
+  })
+  const txt = await res.text()
+  let json = null
+  try { json = txt ? JSON.parse(txt) : null } catch(e) {}
+  if (!res.ok) throw new Error((json && (json.error_description || json.msg || json.message)) || `Erro ${res.status}`)
+  return json
+}
+function salvarSessao(j) {
+  SESSAO = { access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || (SESSAO && SESSAO.email) || '' }
+  guardar('be_admin_sessao', JSON.stringify(SESSAO))
+}
+async function authReq(metodo, caminho, corpo, token) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/${caminho}`, {
+    method: metodo,
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+    body: metodo === 'GET' ? undefined : JSON.stringify(corpo || {}),
+  })
+  const txt = await res.text()
+  let json = null
+  try { json = txt ? JSON.parse(txt) : null } catch(e) {}
+  if (!res.ok) throw new Error((json && (json.error_description || json.msg || json.message || json.error)) || `Erro ${res.status}`)
+  return json
+}
+const URL_ADMIN = () => location.origin + location.pathname
+async function esqueciSenha() {
+  const email = document.getElementById('login-email').value.trim()
+  const erro = document.getElementById('login-erro')
+  if (!email) { erro.textContent = 'Escreva o seu e-mail no campo acima e clique de novo em "Esqueci minha senha".'; erro.style.display = 'block'; return }
+  try {
+    await authReq('POST', `recover?redirect_to=${encodeURIComponent(URL_ADMIN())}`, { email })
+    erro.className = 'alerta alerta-info'; erro.textContent = 'Se esse e-mail tiver acesso, chega em alguns minutos um link para criar uma nova senha. Veja também a caixa de spam.'
+  } catch(e) { erro.className = 'alerta alerta-erro'; erro.textContent = 'Não consegui enviar o link: ' + e.message }
+  erro.style.display = 'block'
+}
+// volta do link do e-mail (nova senha, convite ou confirmação): o Supabase manda os dados no # da URL
+let TOKEN_LINK = null
+function tratarLinkDoEmail() {
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''))
+  if (!h.get('access_token') && !h.get('error_description')) return false
+  history.replaceState(null, '', URL_ADMIN())
+  document.getElementById('tela-login').style.display = 'flex'
+  if (h.get('error_description')) {
+    const erro = document.getElementById('login-erro')
+    erro.textContent = 'O link do e-mail não funcionou (' + h.get('error_description').replace(/\+/g, ' ') + '). Peça um novo em "Esqueci minha senha".'
+    erro.style.display = 'block'; return true
+  }
+  TOKEN_LINK = { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 }
+  if (['recovery', 'invite'].includes(h.get('type'))) {
+    document.querySelector('#tela-login form').style.display = 'none'
+    document.getElementById('form-nova-senha').style.display = ''
+    document.getElementById('nova-senha-msg').textContent = h.get('type') === 'invite' ? 'Bem-vindo(a)! Crie a sua senha para entrar.' : 'Crie a sua nova senha.'
+  } else entrarComLink()   // confirmação de cadastro: já entra
+  return true
+}
+async function entrarComLink() {
+  const u = await authReq('GET', 'user', null, TOKEN_LINK.access_token)
+  salvarSessao({ ...TOKEN_LINK, user: { email: u.email } })
+  TOKEN_LINK = null
+  document.querySelector('#tela-login form').style.display = ''
+  document.getElementById('form-nova-senha').style.display = 'none'
+  iniciarApp()
+}
+async function gravarNovaSenha() {
+  const a = document.getElementById('ns-1').value, b = document.getElementById('ns-2').value, erro = document.getElementById('ns-erro')
+  erro.style.display = 'none'
+  if (a.length < 8) { erro.textContent = 'Use pelo menos 8 caracteres.'; erro.style.display = 'block'; return }
+  if (a !== b) { erro.textContent = 'As duas senhas não são iguais.'; erro.style.display = 'block'; return }
+  try { await authReq('PUT', 'user', { password: a }, TOKEN_LINK.access_token); await entrarComLink() }
+  catch(e) { erro.textContent = 'Não consegui salvar: ' + e.message; erro.style.display = 'block' }
+}
+function modalTrocarSenha() {
+  abrirModal(`<h3>🔑 Trocar minha senha</h3>
+    <div class="m-sub">${esc(SESSAO && SESSAO.email)}</div>
+    <label class="rot">Nova senha (mínimo 8 caracteres)</label><input type="password" id="ts-1" style="width:100%" autocomplete="new-password">
+    <label class="rot" style="margin-top:8px">Repita a senha</label><input type="password" id="ts-2" style="width:100%" autocomplete="new-password">
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="trocarSenha()">Salvar</button></div>`)
+}
+async function trocarSenha() {
+  const a = document.getElementById('ts-1').value, b = document.getElementById('ts-2').value
+  if (a.length < 8) { toast('Use pelo menos 8 caracteres.', true); return }
+  if (a !== b) { toast('As duas senhas não são iguais.', true); return }
+  try { await authReq('PUT', 'user', { password: a }, await tokenValido()); fecharModal(); toast('✓ Senha trocada') }
+  catch(e) { toast('Erro: ' + e.message, true) }
+}
+
+// ── PERFIL: admin (tudo, inclusive acessos) ou editor (tipos, respostas e áreas). Vem da função be_perfil() do banco.
+let PERFIL = null
+async function descobrirPerfil() { return await api('rpc/be_perfil', { method: 'POST', body: {} }) }
+function aplicarPerfil() {
+  document.querySelectorAll('nav .aba').forEach(b => { b.style.display = b.dataset.aba === 'acessos' && PERFIL !== 'admin' ? 'none' : '' })
+  document.getElementById('hdr-perfil').textContent = PERFIL === 'admin' ? '· administrador' : '· editor'
+}
+
+async function entrar() {
+  const email = document.getElementById('login-email').value.trim()
+  const senha = document.getElementById('login-senha').value
+  const erro = document.getElementById('login-erro')
+  const btn = document.getElementById('btn-entrar')
+  erro.style.display = 'none'
+  btn.disabled = true; btn.textContent = 'Entrando...'
+  try {
+    const j = await authPost('token?grant_type=password', { email, password: senha })
+    salvarSessao(j)
+    iniciarApp()
+  } catch(e) {
+    erro.textContent = /invalid/i.test(e.message) ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar: ' + e.message
+    erro.style.display = 'block'
+  }
+  btn.disabled = false; btn.textContent = 'Entrar'
+}
+async function tokenValido() {
+  if (!SESSAO) return null
+  if (Date.now() < SESSAO.expira - 60000) return SESSAO.access_token
+  try {
+    const j = await authPost('token?grant_type=refresh_token', { refresh_token: SESSAO.refresh_token })
+    salvarSessao(j)
+    return SESSAO.access_token
+  } catch(e) {
+    sair(true)
+    throw new Error('Sua sessão expirou. Entre de novo.')
+  }
+}
+async function sair(silencioso) {
+  try { if (SESSAO) await authPost('logout', {}, SESSAO.access_token) } catch(e) {}
+  SESSAO = null
+  apagar('be_admin_sessao')
+  document.getElementById('app').style.display = 'none'
+  document.getElementById('tela-login').style.display = 'flex'
+  if (!silencioso) toast('Você saiu.')
+}
+
+
+// ════════════ BANCO (REST) ════════════
+async function api(caminho, opts = {}) {
+  const token = await tokenValido()
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${caminho}`, {
+    method: opts.method || 'GET',
+    headers: {
+      'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token || SUPABASE_KEY}`,
+      'Content-Type': 'application/json', 'Prefer': opts.prefer || '',
+    },
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+  })
+  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`)
+  const ct = res.headers.get('content-type') || ''
+  return ct.includes('json') && res.status !== 204 ? res.json() : null
+}
+async function registrarLog(_sistema, acao, detalhes) {
+  try { await api('be_log', { method: 'POST', prefer: 'return=minimal', body: { usuario: SESSAO && SESSAO.email, acao, detalhes } }) }
+  catch(e) { console.warn('registro não gravado', e) }
+}
+
+// ════════════ MODAL ════════════
+function abrirModal(html, largo) {
+  document.getElementById('modal-raiz').innerHTML = `<div class="modal-fundo" onclick="if(event.target===this) fecharModal()"><div class="modal ${largo ? 'largo' : ''}">${html}</div></div>`
+}
+function fecharModal() { document.getElementById('modal-raiz').innerHTML = '' }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal() })
+
+
+// ════════════ E-MAILS DO BANCO DO EMPREENDEDOR (tipos e respostas da extensão do Expresso) ════════════
+// Tabelas: be_temas, be_respostas, be_config (rodar email_respostas.sql). A extensão lê com a chave pública
+// e guarda no navegador; atualiza sozinha a cada 10 min ou no ⟳ do painel.
+const EML = { temas: [], respostas: [], contatos: [], config: {}, ok: false, erro: '', erroContatos: '', carregado: false, vista: 'tipos' }
+const EML_CANAIS = [['credmais', 'CRED+'], ['celepar', 'Protocolo Celepar'], ['app', 'App Fomento'], ['mulher', 'Banco da Mulher'],
+  ['novo', 'Crédito Novo'], ['fale', 'Fale conosco'], ['direto', 'E-mail direto']]
+const EML_VARS = [['{Saudacao}', 'Bom dia / Boa tarde / Boa noite (com maiúscula, para começar a linha)'],
+  ['{referente}', 'CRED+: "Em atenção ao Protocolo X, referente à sua solicitação na plataforma CRED+," · outros: "Em atenção à sua solicitação,"'],
+  ['{origem}', 'de onde veio: CRED+, App Fomento, Banco da Mulher… (outros: Crédito)'], ['{area}', 'nome da área escolhida no painel para encaminhar'],
+  ['{saudacao}', 'bom dia / boa tarde / boa noite (pela hora)'], ['{nome}', 'primeiro nome de quem escreveu'], ['{assinatura}', 'a assinatura padrão'], ['{faturamento}', 'faturamento informado'],
+  ['{protocolo}', 'protocolo Celepar'], ['{prazo}', 'prazo Celepar'], ['{cpfCnpj}', 'CPF/CNPJ (se não vier no e-mail, sai [CPF/CNPJ])'], ['{codigoOperacao}', 'cód. da operação (se não vier, sai [nº do contrato])'],
+  ['{municipio}', 'município'], ['{empresa}', 'empresa'], ['{proposta}', 'situação da proposta achada no sistema']]
+const EML_EXEMPLO = { saudacao: 'bom dia', Saudacao: 'Bom dia', referente: 'Em atenção ao Protocolo PR2600002469, referente à sua solicitação na plataforma CRED+,', origem: 'CRED+', area: 'Cobrança, renegociação, boletos e extratos', nome: 'Maria', faturamento: 'R$ 180.000,00', protocolo: 'P-1113062-1', prazo: '29/11, 09:04',
+  cpfCnpj: '00.000.000/0001-00', codigoOperacao: '342499', municipio: 'Curitiba', empresa: 'Maria Doces ME', proposta: '(Microcrédito: Análise, ANNA)',
+  proposta_txt: '(Microcrédito: Análise, ANNA)', empresa_txt: ' da Maria Doces ME', municipio_txt: ' em Curitiba' }
+const emlNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const emlLista = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean)
+const emlCanalNome = id => (EML_CANAIS.find(c => c[0] === id) || [id, id])[1]
+const emlOrd = (a, b) => (a.ordem ?? 100) - (b.ordem ?? 100) || String(a.nome || a.titulo).localeCompare(String(b.nome || b.titulo))
+
+async function carregarEmails() {
+  try {
+    const [t, r, c, k] = await Promise.all([api('be_temas?select=*&order=ordem,nome'), api('be_respostas?select=*&order=ordem,titulo'), api('be_config?select=*'),
+      api('be_contatos?select=*&order=ordem,area').catch(e => { EML.erroContatos = e.message; return null })])
+    if (k) EML.erroContatos = ''
+    EML.temas = t || []; EML.respostas = r || []; EML.contatos = k || []; EML.config = Object.fromEntries((c || []).map(x => [x.chave, x.valor])); EML.ok = true; EML.erro = ''
+  } catch (e) { EML.ok = false; EML.erro = e.message }
+  EML.carregado = true
+}
+function emlPreencher(texto) {
+  const v = { ...EML_EXEMPLO, assinatura: EML.config.assinatura || '' }
+  return String(texto || '').replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m)
+}
+// mesma regra da extensão: urgente que bate no texto → padrão do canal → assunto → texto → "Outros"
+function emlClassificar(canal, assunto, texto) {
+  const temas = EML.temas.filter(t => t.ativo !== false).sort(emlOrd)
+  const bate = (t, s) => emlLista(t.palavras).some(w => s.includes(emlNorm(w)))
+  const tudo = emlNorm(assunto + ' \n ' + texto).replace(/esta mensagem pode conter informacoes confidenciais[\s\S]*?via internet\.?/g, ' '), doAssunto = emlNorm(assunto)
+  let por = ''
+  let t = temas.find(t => t.urgente && bate(t, tudo)); if (t) por = 'é urgente e uma palavra apareceu no texto'
+  if (!t) { t = temas.find(t => emlLista(t.canais_padrao).includes(canal)); if (t) por = 'é o tipo padrão de e-mails que vêm do ' + emlCanalNome(canal) }
+  if (!t) { t = temas.find(t => !t.urgente && bate(t, doAssunto)); if (t) por = 'uma palavra apareceu no assunto' }
+  if (!t) { t = temas.find(t => !t.urgente && bate(t, tudo)); if (t) por = 'uma palavra apareceu no texto' }
+  if (!t) { t = temas.find(t => /outro/i.test(t.nome)); if (t) por = 'nenhuma palavra bateu, foi para o tipo "Outros"' }
+  if (!t) return { tema: null, por: 'nenhum tipo reconheceu', resp: null, palavra: '' }
+  const palavra = emlLista(t.palavras).find(w => tudo.includes(emlNorm(w))) || ''
+  const rs = EML.respostas.filter(r => r.tema_id === t.id && r.ativo !== false).sort(emlOrd)
+  const comuns = new Set(['fomento', 'parana', 'banco', 'empreendedor', 'credito', 'contato', 'email', 'mail', 'cliente', 'area', 'interno', 'pedir', 'resposta', 'feito', 'nota'])
+  const pontos = r => emlNorm(r.titulo).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !comuns.has(w) && tudo.includes(w)).length
+  const porTitulo = rs.map(r => [r, pontos(r)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0]
+  return { tema: t, por, palavra, resp: rs.find(r => emlLista(r.canais).includes(canal)) || (porTitulo && porTitulo[0]) || rs[0] || null }
+}
+
+const emlContato = id => EML.contatos.find(c => c.id === id)
+const emlAreaCurta = id => { const c = emlContato(id); return c ? c.area : '' }
+const emlSelContato = (id, sel) => `<select id="${id}" style="max-width:100%"><option value="">— nenhuma —</option>${[...EML.contatos].sort(emlOrdC).map(c =>
+  `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.area)}${c.ativo === false ? ' (inativa)' : ''}</option>`).join('')}</select>`
+const emlOrdC = (a, b) => (a.ordem ?? 100) - (b.ordem ?? 100) || String(a.area).localeCompare(String(b.area))
+const emlAbas = () => ''
+
+function renderEmlAreas(el) {
+  const lista = [...EML.contatos].sort(emlOrdC)
+  const usoT = id => EML.temas.filter(t => t.contato_id === id).map(t => t.nome)
+  const usoR = id => EML.respostas.filter(r => r.contato_id === id).length
+  el.innerHTML = `<div class="card">${emlAbas()}
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <div class="card-titulo" style="margin:0">📇 Áreas e responsáveis</div><span class="tag tag-ok">${lista.filter(c => c.ativo !== false).length} áreas ativas</span>
+      <button class="btn btn-pri btn-sm" style="margin-left:auto" onclick="modalEmlContato()" ${EML.erroContatos ? 'disabled' : ''}>+ Nova área</button>
+    </div>
+    <div class="card-sub">Para onde os e-mails são encaminhados. No painel do Expresso aparece a área do tipo (ou da resposta) com e-mail, responsável e telefone, e o botão <b>Encaminhar</b> já põe o e-mail da área no "Para". Ligue cada área aos tipos em <b>Editar tipo</b>.</div>
+    ${EML.erroContatos ? `<div class="alerta alerta-aviso">A tabela de áreas ainda não existe. Rode o <b>assistente_emails.sql</b> no Supabase.<br><small class="mono">${esc(EML.erroContatos)}</small></div>` : ''}
+    <div class="tab-wrap"><table class="t"><thead><tr><th>Ordem</th><th>Área</th><th>E-mail(s)</th><th>Responsável</th><th>Telefone</th><th>Usada em</th><th></th></tr></thead><tbody>
+    ${lista.map(c => `<tr style="${c.ativo === false ? 'opacity:.5' : ''}">
+      <td class="mono">${c.ordem ?? ''}</td>
+      <td><b>${esc(c.area)}</b>${c.ativo === false ? ' <span class="tag tag-off">Inativa</span>' : ''}${c.observacao ? `<div style="font-size:11.5px;color:var(--suave);max-width:360px">${esc(c.observacao)}</div>` : ''}</td>
+      <td class="mono" style="font-size:12px">${emlLista(c.emails).map(e => `${esc(e)}${/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e) && !/[^\x00-\x7F]/.test(e) ? '' : ' <span class="tag" style="background:#FEE2E2;color:#B91C1C" title="Endereço com acento ou formato estranho: confira">confira</span>'}`).join('<br>')}</td>
+      <td style="font-size:12.5px">${esc(c.responsavel || '')}</td><td style="font-size:12.5px;white-space:nowrap">${esc(c.telefone || '')}</td>
+      <td style="font-size:12px">${[...usoT(c.id), usoR(c.id) ? usoR(c.id) + ' resposta(s)' : ''].filter(Boolean).map(esc).join(', ') || '<span style="color:var(--suave)">—</span>'}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn btn-sm" onclick="modalEmlContato(${c.id})">Editar</button>
+        <button class="btn btn-sm" onclick="excluirEmlContato(${c.id})">Excluir</button></td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhuma área cadastrada.</td></tr>'}
+    </tbody></table></div></div>`
+}
+function modalEmlContato(id) {
+  const c = id ? emlContato(id) : { area: '', emails: '', responsavel: '', telefone: '', observacao: '', ordem: Math.max(0, ...EML.contatos.map(x => x.ordem || 0)) + 1, ativo: true }
+  abrirModal(`<h3>${id ? 'Editar área' : 'Nova área'}</h3>
+    <div class="linha-form">
+      <div style="flex:1;min-width:240px"><label class="rot">Área / setor</label><input type="text" id="ec-area" style="width:100%" value="${esc(c.area)}"></div>
+      <div><label class="rot">Ordem</label><input type="number" id="ec-ordem" value="${c.ordem ?? 100}" style="width:70px"></div>
+    </div>
+    <div style="margin-top:10px"><label class="rot">E-mail(s)${ajuda('Mais de um: separe por vírgula. Vão todos no Para quando encaminhar.')}</label><input type="text" id="ec-emails" style="width:100%" value="${esc(c.emails)}"></div>
+    <div class="linha-form" style="margin-top:10px">
+      <div style="flex:1;min-width:220px"><label class="rot">Responsável</label><input type="text" id="ec-resp" style="width:100%" value="${esc(c.responsavel || '')}"></div>
+      <div style="flex:1;min-width:200px"><label class="rot">Telefone</label><input type="text" id="ec-tel" style="width:100%" value="${esc(c.telefone || '')}"></div>
+    </div>
+    <div style="margin-top:10px"><label class="rot">O que essa área atende</label><textarea id="ec-obs" rows="3" style="width:100%">${esc(c.observacao || '')}</textarea></div>
+    <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="ec-ativo" ${c.ativo !== false ? 'checked' : ''}>Ativa (aparece no painel)</label>
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="salvarEmlContato(${id || 0})">Salvar</button></div>`)
+}
+async function salvarEmlContato(id) {
+  const g = x => document.getElementById(x)
+  const emails = emlLista(g('ec-emails').value.replace(/[;\s]+/g, ',')).join(', ')
+  const corpo = { area: g('ec-area').value.trim(), emails, responsavel: g('ec-resp').value.trim(), telefone: g('ec-tel').value.trim(), observacao: g('ec-obs').value.trim(),
+    ordem: parseInt(g('ec-ordem').value, 10) || 100, ativo: g('ec-ativo').checked, atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email }
+  if (!corpo.area || !emails) { toast('Preencha a área e pelo menos um e-mail.', true); return }
+  const ruins = emlLista(emails).filter(e => !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e) || /[^\x00-\x7F]/.test(e))
+  if (ruins.length && !confirm(`Estes e-mails parecem errados (formato ou acento): ${ruins.join(', ')}. Salvar mesmo assim?`)) return
+  if (EML.contatos.find(c => emlNorm(c.area) === emlNorm(corpo.area) && c.id !== id)) { toast('Já existe uma área com esse nome.', true); return }
+  try {
+    if (id) await api(`be_contatos?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: corpo })
+    else await api('be_contatos', { method: 'POST', prefer: 'return=minimal', body: corpo })
+    await registrarLog('email', id ? 'Área de encaminhamento editada' : 'Área de encaminhamento criada', { area: corpo.area, emails })
+    await carregarEmails(); fecharModal(); renderEmails(); toast('✓ Área salva')
+  } catch (e) { toast('Erro: ' + e.message, true) }
+}
+async function excluirEmlContato(id) {
+  const c = emlContato(id), nT = EML.temas.filter(t => t.contato_id === id).length, nR = EML.respostas.filter(r => r.contato_id === id).length
+  if (!confirm(`Excluir a área "${c.area}"?${nT + nR ? ` Ela está ligada a ${nT} tipo(s) e ${nR} resposta(s), que ficam sem área.` : ''} Se for só por um tempo, edite e desmarque "Ativa".`)) return
+  try { await api(`be_contatos?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }); await registrarLog('email', 'Área de encaminhamento excluída', { area: c.area, emails: c.emails }); await carregarEmails(); renderEmails(); toast('✓ Excluída') }
+  catch (e) { toast('Erro: ' + e.message, true) }
+}
+
+// ════════════ ACESSOS (quem entra no Admin e com qual perfil) ════════════
+let ACS = []
+const PERFIS = { admin: 'Administrador (tudo, inclusive acessos)', editor: 'Editor (tipos, respostas, áreas e assinatura)' }
+async function renderAcessos() {
+  const el = document.getElementById('conteudo')
+  el.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando acessos…</div>'
+  try { ACS = await api('be_acessos?select=*&order=perfil,nome') || [] }
+  catch(e) { el.innerHTML = `<div class="alerta alerta-aviso">Não consegui ler os acessos. Rode o <b>assistente_emails.sql</b> no Supabase.<br><small class="mono">${esc(e.message)}</small></div>`; return }
+  if (ABA !== 'acessos') return
+  const eu = (SESSAO.email || '').toLowerCase()
+  const semAdmin = !ACS.some(a => a.perfil === 'admin' && a.ativo)
+  el.innerHTML = `<div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <div class="card-titulo" style="margin:0">🔐 Acessos ao Admin</div>
+      <button class="btn btn-pri btn-sm" style="margin-left:auto" onclick="modalAcesso()">+ Novo acesso</button>
+    </div>
+    <div class="card-sub"><b>Administrador</b> altera tudo e cadastra acessos. <b>Editor</b> altera tipos, respostas, áreas e assinatura. Quem tem login mas não está nesta lista não entra.</div>
+    ${semAdmin ? `<div class="alerta alerta-aviso" style="margin-bottom:12px">⚠️ Ainda não há nenhum administrador cadastrado: enquanto isso, <b>qualquer pessoa com login entra como administrador</b>.
+      <button class="btn btn-pri btn-sm" style="margin-left:8px" onclick="meCadastrarAdmin()">Me cadastrar como administrador</button></div>` : ''}
+    <div class="tab-wrap"><table class="t"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${ACS.map(a => `<tr style="${a.ativo ? '' : 'opacity:.5'}"><td><b>${esc(a.nome || '')}</b>${a.email === eu ? ' <span class="tag tag-ok">você</span>' : ''}</td>
+      <td class="mono" style="font-size:12.5px">${esc(a.email)}</td><td>${esc(PERFIS[a.perfil] || a.perfil)}</td>
+      <td>${a.ativo ? '<span class="tag tag-ok">Ativo</span>' : '<span class="tag tag-off">Desativado</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn btn-sm" onclick="modalAcesso('${esc(a.email)}')">Editar</button>
+        <button class="btn btn-sm" onclick="enviarLinkSenha('${esc(a.email)}')" title="Manda por e-mail um link para a pessoa criar uma nova senha">Link de senha</button>
+        <button class="btn btn-sm" onclick="alternarAcesso('${esc(a.email)}')">${a.ativo ? 'Desativar' : 'Reativar'}</button>
+        <button class="btn btn-sm" onclick="excluirAcesso('${esc(a.email)}')">Excluir</button></td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Ninguém cadastrado ainda.</td></tr>'}
+    </tbody></table></div>
+    <div class="alerta alerta-info" style="margin-top:14px;font-size:12.5px">Ao criar um acesso com senha, o Admin já cria o login da pessoa. Se o Supabase estiver configurado para confirmar e-mail, ela recebe um link de confirmação antes de conseguir entrar.
+      Excluir daqui tira o acesso, mas o login continua existindo no Supabase (Authentication → Users), sem conseguir entrar aqui.</div>
+  </div>`
+}
+const ultimoAdmin = email => { const ads = ACS.filter(a => a.perfil === 'admin' && a.ativo); return ads.length === 1 && ads[0].email === email }
+async function meCadastrarAdmin() {
+  try {
+    await api('be_acessos?on_conflict=email', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { email: SESSAO.email.toLowerCase(), nome: '', perfil: 'admin', ativo: true, atualizado_em: new Date().toISOString(), atualizado_por: SESSAO.email } })
+    await registrarLog(null, 'Acesso cadastrado', { email: SESSAO.email, perfil: 'admin' }); toast('✓ Você agora é administrador'); renderAcessos()
+  } catch(e) { toast('Erro: ' + e.message, true) }
+}
+function modalAcesso(email) {
+  const a = email ? ACS.find(x => x.email === email) : { email: '', nome: '', perfil: 'editor', ativo: true }
+  abrirModal(`<h3>${email ? 'Editar acesso' : 'Novo acesso'}</h3>
+    <div class="linha-form">
+      <div style="flex:1;min-width:200px"><label class="rot">Nome</label><input type="text" id="ac-nome" style="width:100%" value="${esc(a.nome || '')}"></div>
+      <div style="flex:1;min-width:240px"><label class="rot">E-mail</label><input type="email" id="ac-email" style="width:100%" value="${esc(a.email)}" ${email ? 'disabled' : ''}></div>
+    </div>
+    <div style="margin-top:10px"><label class="rot">Perfil</label>
+      ${Object.entries(PERFIS).map(([v, r]) => `<label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-top:4px"><input type="radio" name="ac-perfil" value="${v}" ${a.perfil === v ? 'checked' : ''}>${r}</label>`).join('')}</div>
+    ${email ? '' : `<div style="margin-top:12px"><label class="rot">Senha inicial${ajuda('Opcional. Se preencher, o login da pessoa é criado agora com esta senha (passe a senha para ela por um canal seguro e peça para trocar em 🔑 Senha). Se deixar em branco, use depois o botão Link de senha, ou crie o login no Supabase.')}</label>
+      <input type="text" id="ac-senha" style="width:100%" autocomplete="off" placeholder="mínimo 8 caracteres (opcional)"></div>`}
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="salvarAcesso(${email ? `'${esc(email)}'` : ''})">Salvar</button></div>`)
+}
+async function salvarAcesso(emailEdit) {
+  const g = x => document.getElementById(x)
+  const email = (emailEdit || g('ac-email').value).trim().toLowerCase()
+  const perfil = document.querySelector('input[name="ac-perfil"]:checked').value
+  const senha = emailEdit ? '' : g('ac-senha').value
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { toast('E-mail inválido.', true); return }
+  if (senha && senha.length < 8) { toast('A senha precisa de pelo menos 8 caracteres.', true); return }
+  if (emailEdit && perfil !== 'admin' && ultimoAdmin(email)) { toast('Este é o único administrador ativo: cadastre outro administrador antes.', true); return }
+  if (!emailEdit && ACS.find(a => a.email === email)) { toast('Esse e-mail já tem acesso: use Editar.', true); return }
+  try {
+    await api('be_acessos?on_conflict=email', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { email, nome: g('ac-nome').value.trim(), perfil, ...(emailEdit ? {} : { ativo: true }), atualizado_em: new Date().toISOString(), atualizado_por: SESSAO.email } })
+    await registrarLog(null, emailEdit ? 'Acesso editado' : 'Acesso cadastrado', { email, perfil })
+    let msg = '✓ Acesso salvo'
+    if (senha) msg = await criarLogin(email, senha)
+    fecharModal(); renderAcessos(); toast(msg, /^Atenção/.test(msg))
+  } catch(e) { toast('Erro: ' + e.message, true) }
+}
+// cria o login no Supabase Auth com a chave pública (sem trocar a sessão de quem está no Admin)
+async function criarLogin(email, senha) {
+  try {
+    const j = await authReq('POST', `signup?redirect_to=${encodeURIComponent(URL_ADMIN())}`, { email, password: senha })
+    if (j && j.access_token) return '✓ Acesso e login criados: a pessoa já pode entrar com a senha inicial.'
+    if (j && (j.identities || []).length === 0) return 'Atenção: esse e-mail já tinha login. O acesso foi liberado; se a pessoa não souber a senha, use "Link de senha".'
+    return '✓ Acesso criado. A pessoa recebe um e-mail para confirmar o cadastro antes de entrar.'
+  } catch(e) {
+    if (/already registered|already exists/i.test(e.message)) return 'Atenção: esse e-mail já tinha login. O acesso foi liberado; se a pessoa não souber a senha, use "Link de senha".'
+    if (/signups? not allowed|disabled/i.test(e.message)) return 'Atenção: acesso liberado, mas o Supabase não deixa criar login por aqui. Crie em Supabase → Authentication → Users → Add user (marque Auto Confirm).'
+    return 'Atenção: acesso liberado, mas não consegui criar o login (' + e.message + '). Crie em Supabase → Authentication → Users → Add user.'
+  }
+}
+async function enviarLinkSenha(email) {
+  try { await authReq('POST', `recover?redirect_to=${encodeURIComponent(URL_ADMIN())}`, { email }); toast('✓ Link enviado para ' + email + ' (pode levar alguns minutos)') }
+  catch(e) { toast('Não consegui enviar: ' + e.message, true) }
+}
+async function alternarAcesso(email) {
+  const a = ACS.find(x => x.email === email)
+  if (a.ativo && ultimoAdmin(email)) { toast('Este é o único administrador ativo: cadastre outro antes de desativar.', true); return }
+  try { await api(`be_acessos?email=eq.${encodeURIComponent(email)}`, { method: 'PATCH', prefer: 'return=minimal', body: { ativo: !a.ativo, atualizado_em: new Date().toISOString(), atualizado_por: SESSAO.email } })
+    await registrarLog(null, a.ativo ? 'Acesso desativado' : 'Acesso reativado', { email }); renderAcessos() }
+  catch(e) { toast('Erro: ' + e.message, true) }
+}
+async function excluirAcesso(email) {
+  if (ultimoAdmin(email)) { toast('Este é o único administrador ativo: não dá para excluir.', true); return }
+  if (!confirm(`Tirar o acesso de ${email}? O login continua existindo, mas a pessoa não entra mais no Admin.`)) return
+  try { await api(`be_acessos?email=eq.${encodeURIComponent(email)}`, { method: 'DELETE', prefer: 'return=minimal' }); await registrarLog(null, 'Acesso excluído', { email }); renderAcessos() }
+  catch(e) { toast('Erro: ' + e.message, true) }
+}
+
+async function renderEmails() {
+  const el = document.getElementById('conteudo')
+  if (!EML.carregado) { el.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando tipos e respostas…</div>'; await carregarEmails(); if (!['tipos', 'areas'].includes(ABA)) return }
+  if (!EML.ok) {
+    el.innerHTML = `<div class="card"><div class="card-titulo">📧 E-mails do Banco do Empreendedor</div>
+      <div class="alerta alerta-aviso">Não consegui ler as tabelas de respostas. Se ainda não rodou, rode o <b>assistente_emails.sql</b> no Supabase (projeto byvqsjhslfdblmiymksf) e clique em tentar de novo.<br><small class="mono">${esc(EML.erro)}</small></div>
+      <button class="btn btn-pri" style="margin-top:12px" onclick="EML.carregado=false; renderEmails()">Tentar de novo</button></div>`
+    return
+  }
+  if (EML.vista === 'areas') { renderEmlAreas(el); return }
+  const temas = [...EML.temas].sort(emlOrd)
+  const resp = id => EML.respostas.filter(r => r.tema_id === id).sort(emlOrd)
+  const nAtivas = EML.respostas.filter(r => r.ativo !== false && (EML.temas.find(t => t.id === r.tema_id) || {}).ativo !== false).length
+  el.innerHTML = `<div class="card">${emlAbas()}
+    ${EML.erroContatos ? `<div class="alerta alerta-aviso" style="margin-bottom:10px">Falta a parte nova do banco (áreas, assunto). Rode o <b>assistente_emails.sql</b> no Supabase — ele só acrescenta o que falta.</div>` : ''}
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <div class="card-titulo" style="margin:0">🗂️ Tipos de e-mail e respostas</div>
+      <span class="tag tag-ok">${temas.filter(t => t.ativo !== false).length} tipos · ${nAtivas} respostas ativas</span>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="modalEmlAssinatura()">✍️ Assinatura</button>
+        <button class="btn btn-sm" onclick="modalEmlImportar()">📥 Importar JSON</button>
+        <button class="btn btn-sm" onclick="exportarEml()">📤 Baixar cópia (JSON)</button>
+        <button class="btn btn-pri btn-sm" onclick="modalEmlTema()">+ Novo tipo</button>
+      </div>
+    </div>
+    <div class="card-sub">Estes são os <b>tipos de e-mail</b> e as <b>respostas prontas</b> que aparecem no painel do Expresso. O que mudar aqui chega na extensão em até 10 minutos (ou na hora, clicando ⟳ no painel). O painel escolhe o tipo nesta ordem: 1º tipo <b>urgente</b> cujas palavras aparecem no e-mail · 2º tipo <b>padrão do canal</b> (ex.: tudo que vem do CRED+) · 3º palavras no <b>assunto</b> · 4º palavras no <b>texto</b> · senão o tipo "Outros". Entre tipos do mesmo nível vale a <b>ordem</b>.</div>
+    ${temas.map(t => {
+      const rs = resp(t.id), inativo = t.ativo === false
+      return `<div style="border:1px solid var(--borda);border-left:5px solid ${esc(t.cor || '#475569')};border-radius:8px;padding:12px 14px;margin-top:12px;${inativo ? 'opacity:.55;' : ''}">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="mono" style="color:var(--suave);font-size:12px">${t.ordem ?? ''}</span>
+          <b style="font-size:14.5px">${esc(t.nome)}</b>
+          ${t.urgente ? '<span class="tag" style="background:#FEE2E2;color:#B91C1C">🚨 urgente</span>' : ''}
+          ${inativo ? '<span class="tag tag-off">Inativo</span>' : ''}
+          ${emlLista(t.canais_padrao).map(c => `<span class="tag" style="background:#EFF6FF;color:#1D4ED8">padrão do ${esc(emlCanalNome(c))}</span>`).join('')}
+          ${t.contato_id && emlContato(t.contato_id) ? `<span class="tag" style="background:#ECFDF5;color:#047857" title="${esc(emlContato(t.contato_id).emails)}">↪ ${esc(emlAreaCurta(t.contato_id))}</span>` : ''}
+          <span style="margin-left:auto;display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="modalEmlResposta(0, ${t.id})">+ Resposta</button>
+            <button class="btn btn-sm" onclick="modalEmlTema(${t.id})">Editar tipo</button>
+            <button class="btn btn-sm" onclick="excluirEmlTema(${t.id})">Excluir</button>
+          </span>
+        </div>
+        <div style="font-size:12px;color:var(--suave);margin:4px 0 8px">Palavras: <span class="mono">${esc(emlLista(t.palavras).join(', ') || '— nenhuma (só entra pelo canal ou como "Outros")')}</span></div>
+        ${rs.length ? `<table class="t"><tbody>${rs.map(r => `<tr style="${r.ativo === false ? 'opacity:.5' : ''}">
+          <td style="width:32px" class="mono">${r.ordem ?? ''}</td>
+          <td style="width:28%"><b>${esc(r.titulo)}</b>${r.ativo === false ? ' <span class="tag tag-off">Inativa</span>' : ''}
+            ${emlLista(r.canais).length ? `<div style="font-size:11.5px;color:var(--suave)">sugerida para: ${emlLista(r.canais).map(emlCanalNome).map(esc).join(', ')}</div>` : ''}
+            ${r.assunto ? `<div style="font-size:11.5px;color:var(--suave)">assunto: ${esc(r.assunto)}</div>` : ''}
+            ${r.contato_id && emlContato(r.contato_id) ? `<div style="font-size:11.5px;color:#047857">↪ ${esc(emlAreaCurta(r.contato_id))}</div>` : ''}</td>
+          <td style="font-size:12px;color:var(--suave)">${esc(String(r.texto || '').replace(/\s+/g, ' ').slice(0, 150))}${String(r.texto || '').length > 150 ? '…' : ''}
+            ${/\[[^\]]+\]/.test(r.texto || '') ? '<div><span class="tag" style="background:#FEF3C7;color:#92400E">tem [colchetes] para completar</span></div>' : ''}</td>
+          <td style="text-align:right;white-space:nowrap">
+            <button class="btn btn-sm" onclick="modalEmlResposta(${r.id})">Editar</button>
+            <button class="btn btn-sm" onclick="alternarEmlResposta(${r.id})">${r.ativo === false ? 'Reativar' : 'Desativar'}</button>
+            <button class="btn btn-sm" onclick="excluirEmlResposta(${r.id})">Excluir</button></td></tr>`).join('')}</tbody></table>`
+          : '<div style="font-size:12.5px;color:var(--suave)">Nenhuma resposta neste tipo ainda.</div>'}
+      </div>`
+    }).join('') || '<div class="vazio" style="margin-top:14px">Nenhum tipo cadastrado. Crie um ou importe o JSON da análise.</div>'}
+    <div style="margin-top:18px;border-top:1px solid var(--borda-suave);padding-top:14px">
+      <div class="bloco-titulo">🧪 Testar um e-mail</div>
+      <div class="card-sub" style="margin:2px 0 8px">Cole o assunto e o texto de um e-mail para ver em qual tipo ele cai e qual resposta o painel sugere.</div>
+      <div class="linha-form">
+        <div><label class="rot">Veio de</label><select id="eml-t-canal" onchange="testarEml()">${EML_CANAIS.map(([v, r]) => `<option value="${v}" ${v === 'direto' ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+        <div style="flex:1;min-width:260px"><label class="rot">Assunto</label><input type="text" id="eml-t-assunto" style="width:100%" oninput="testarEml()"></div>
+      </div>
+      <textarea id="eml-t-texto" rows="3" style="width:100%;margin-top:8px" placeholder="Texto do e-mail" oninput="testarEml()"></textarea>
+      <div id="eml-t-res" style="font-size:13px;margin-top:6px"></div>
+    </div>
+  </div>`
+}
+function testarEml() {
+  const g = id => document.getElementById(id).value
+  const el = document.getElementById('eml-t-res')
+  if (!g('eml-t-assunto') && !g('eml-t-texto')) { el.innerHTML = ''; return }
+  const r = emlClassificar(g('eml-t-canal'), g('eml-t-assunto'), g('eml-t-texto'))
+  el.innerHTML = r.tema
+    ? `Cai em <b style="color:${esc(r.tema.cor)}">${esc(r.tema.nome)}</b> — ${esc(r.por)}${r.palavra ? ` (palavra: <span class="mono">${esc(r.palavra)}</span>)` : ''}. Resposta sugerida: <b>${esc(r.resp ? r.resp.titulo : 'nenhuma')}</b>.`
+    : '<span style="color:#B91C1C">Nenhum tipo reconheceu este e-mail.</span>'
+}
+
+const emlCheckCanais = (id, marcados) => `<div style="display:flex;flex-wrap:wrap;gap:4px 14px">${EML_CANAIS.map(([v, r]) =>
+  `<label style="font-size:13px;display:flex;gap:5px;align-items:center"><input type="checkbox" class="${id}" value="${v}" ${marcados.includes(v) ? 'checked' : ''}>${r}</label>`).join('')}</div>`
+const emlLerCanais = cls => [...document.querySelectorAll('.' + cls + ':checked')].map(x => x.value).join(',')
+
+function modalEmlTema(id) {
+  const t = id ? EML.temas.find(x => x.id === id) : { nome: '', cor: '#2563EB', palavras: '', urgente: false, canais_padrao: '', ordem: Math.max(0, ...EML.temas.map(x => x.ordem || 0)) + 1, ativo: true }
+  abrirModal(`<h3>${id ? 'Editar tipo de e-mail' : 'Novo tipo de e-mail'}</h3>
+    <div class="m-sub">Tipo é o "assunto" do e-mail (ex.: Pedido de crédito). Cada tipo tem suas respostas prontas.</div>
+    <div class="linha-form">
+      <div style="flex:1;min-width:220px"><label class="rot">Nome</label><input type="text" id="et-nome" style="width:100%" value="${esc(t.nome)}"></div>
+      <div><label class="rot">Ordem${ajuda('Entre tipos do mesmo nível, o de número menor é testado primeiro.')}</label><input type="number" id="et-ordem" value="${t.ordem ?? 100}" style="width:80px"></div>
+      <div><label class="rot">Cor</label><input type="color" id="et-cor" value="${esc(t.cor || '#2563EB')}"></div>
+    </div>
+    <div style="margin-top:10px"><label class="rot">Palavras que indicam este tipo${ajuda('Separe por vírgula. Basta UMA aparecer no assunto ou no texto. Acento e maiúscula não importam. Pedaços de palavra servem: "renov" pega renovar, renovação…')}</label>
+      <textarea id="et-pal" rows="3" style="width:100%" placeholder="boleto, 2a via, segunda via, parcela">${esc(emlLista(t.palavras).join(', '))}</textarea></div>
+    <div style="margin-top:10px"><label class="rot">Área responsável${ajuda('Aparece no painel com e-mail, responsável e telefone, e o botão Encaminhar já põe o e-mail dela no Para. Cadastre as áreas em Áreas e responsáveis.')}</label>${emlSelContato('et-contato', t.contato_id)}</div>
+    <div style="margin-top:10px"><label class="rot">É o tipo padrão dos e-mails que vêm de${ajuda('Todo e-mail que chega por esse canal cai neste tipo (a não ser que seja urgente). Ex.: tudo do CRED+ é Pedido de crédito.')}</label>${emlCheckCanais('et-can', emlLista(t.canais_padrao))}</div>
+    <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap">
+      <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="et-urg" ${t.urgente ? 'checked' : ''}>🚨 Urgente (vem antes de tudo e o painel fica vermelho)</label>
+      <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="et-ativo" ${t.ativo !== false ? 'checked' : ''}>Ativo</label>
+    </div>
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="salvarEmlTema(${id || 0})">Salvar</button></div>`)
+}
+async function salvarEmlTema(id) {
+  const g = x => document.getElementById(x)
+  const corpo = { nome: g('et-nome').value.trim(), cor: g('et-cor').value, ordem: parseInt(g('et-ordem').value, 10) || 100,
+    palavras: emlLista(g('et-pal').value.replace(/\n/g, ',')).map(emlNorm).join(','), canais_padrao: emlLerCanais('et-can'),
+    urgente: g('et-urg').checked, ativo: g('et-ativo').checked, ...(EML.erroContatos ? {} : { contato_id: g('et-contato').value ? +g('et-contato').value : null }), atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email }
+  if (!corpo.nome) { toast('Dê um nome ao tipo.', true); return }
+  if (EML.temas.find(t => emlNorm(t.nome) === emlNorm(corpo.nome) && t.id !== id)) { toast('Já existe um tipo com esse nome.', true); return }
+  try {
+    if (id) await api(`be_temas?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: corpo })
+    else await api('be_temas', { method: 'POST', prefer: 'return=minimal', body: corpo })
+    await registrarLog('email', id ? 'Tipo de e-mail editado' : 'Tipo de e-mail criado', { nome: corpo.nome, palavras: corpo.palavras, canais_padrao: corpo.canais_padrao, urgente: corpo.urgente })
+    await carregarEmails(); fecharModal(); renderEmails(); toast('✓ Tipo salvo')
+  } catch (e) { toast('Erro: ' + e.message, true) }
+}
+async function excluirEmlTema(id) {
+  const t = EML.temas.find(x => x.id === id), n = EML.respostas.filter(r => r.tema_id === id).length
+  if (!confirm(`Excluir o tipo "${t.nome}"${n ? ` e as ${n} resposta(s) dele` : ''}? Não dá para desfazer (baixe uma cópia antes, se quiser).`)) return
+  try { await api(`be_temas?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }); await registrarLog('email', 'Tipo de e-mail excluído', { nome: t.nome, respostas: n }); await carregarEmails(); renderEmails(); toast('✓ Excluído') }
+  catch (e) { toast('Erro: ' + e.message, true) }
+}
+
+function modalEmlResposta(id, temaId) {
+  const r = id ? EML.respostas.find(x => x.id === id)
+    : { tema_id: temaId, titulo: '', texto: 'Olá, {nome}, {saudacao}!\n\n\n\n{assinatura}', canais: '', ordem: Math.max(0, ...EML.respostas.filter(x => x.tema_id === temaId).map(x => x.ordem || 0)) + 1, ativo: true }
+  abrirModal(`<h3>${id ? 'Editar resposta' : 'Nova resposta'}</h3>
+    <div class="linha-form">
+      <div style="flex:1;min-width:220px"><label class="rot">Título (aparece na lista do painel)</label><input type="text" id="er-tit" style="width:100%" value="${esc(r.titulo)}"></div>
+      <div><label class="rot">Tipo</label><select id="er-tema">${[...EML.temas].sort(emlOrd).map(t => `<option value="${t.id}" ${t.id === r.tema_id ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select></div>
+      <div><label class="rot">Ordem</label><input type="number" id="er-ordem" value="${r.ordem ?? 100}" style="width:70px"></div>
+    </div>
+    <div class="linha-form" style="margin-top:10px">
+      <div style="flex:1;min-width:240px"><label class="rot">Assunto do e-mail (opcional)${ajuda('Se preencher, o painel coloca este assunto ao responder. Aceita variáveis, ex.: Solicitação – {origem} – Fomento Paraná')}</label><input type="text" id="er-assunto" style="width:100%" value="${esc(r.assunto || '')}"></div>
+      <div style="flex:1;min-width:220px"><label class="rot">Área (opcional)${ajuda('Só se esta resposta for de uma área diferente da do tipo. Ex.: "Encaminhamento interno à Cobrança".')}</label>${emlSelContato('er-contato', r.contato_id)}</div>
+    </div>
+    <div style="margin-top:10px"><label class="rot">Texto</label>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px">${EML_VARS.map(([v, d]) => `<button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11.5px" title="${esc(d)}" onclick="emlInserir('${v}')">${v}</button>`).join('')}</div>
+      <textarea id="er-texto" rows="12" style="width:100%;font-size:13px" oninput="emlPrevia()">${esc(r.texto)}</textarea>
+      <div style="font-size:11.5px;color:var(--suave)">Clique numa variável para inserir onde está o cursor. Use <span class="mono">[colchetes]</span> para trechos que a pessoa tem que completar antes de enviar — o painel avisa.</div></div>
+    <div style="margin-top:10px"><label class="rot">Sugerir esta resposta quando o e-mail vier de${ajuda('Opcional. Dentro do tipo, o painel sugere: 1º a resposta marcada para o canal do e-mail; 2º a que tem palavras do TÍTULO no e-mail (ex.: título Energia solar e o e-mail fala de energia solar); 3º a primeira pela ordem.')}</label>${emlCheckCanais('er-can', emlLista(r.canais))}</div>
+    <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="er-ativo" ${r.ativo !== false ? 'checked' : ''}>Ativa</label>
+    <div style="margin-top:10px"><label class="rot">Como fica (com dados de exemplo)</label><div id="er-previa" style="white-space:pre-wrap;font-size:12.5px;background:#F8FAFC;border:1px solid var(--borda);border-radius:6px;padding:10px;max-height:220px;overflow:auto"></div></div>
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="salvarEmlResposta(${id || 0})">Salvar</button></div>`, true)
+  emlPrevia()
+}
+function emlInserir(v) {
+  const ta = document.getElementById('er-texto'), a = ta.selectionStart, b = ta.selectionEnd
+  ta.value = ta.value.slice(0, a) + v + ta.value.slice(b); ta.focus(); ta.selectionStart = ta.selectionEnd = a + v.length; emlPrevia()
+}
+function emlPrevia() {
+  const p = document.getElementById('er-previa'); if (!p) return
+  p.innerHTML = esc(emlPreencher(document.getElementById('er-texto').value)).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`)
+}
+async function salvarEmlResposta(id) {
+  const g = x => document.getElementById(x)
+  const corpo = { titulo: g('er-tit').value.trim(), tema_id: parseInt(g('er-tema').value, 10), texto: g('er-texto').value, canais: emlLerCanais('er-can'),
+    ordem: parseInt(g('er-ordem').value, 10) || 100, ativo: g('er-ativo').checked,
+    ...(EML.erroContatos ? {} : { assunto: g('er-assunto').value.trim(), contato_id: g('er-contato').value ? +g('er-contato').value : null }), atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email }
+  if (!corpo.titulo || !corpo.texto.trim()) { toast('Preencha o título e o texto.', true); return }
+  const vars = (corpo.texto.match(/\{(\w+)\}/g) || []).filter(v => !EML_VARS.find(x => x[0] === v))
+  if (vars.length && !confirm(`Estas variáveis não existem e vão aparecer como estão: ${[...new Set(vars)].join(', ')}. Salvar mesmo assim?`)) return
+  try {
+    if (id) await api(`be_respostas?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: corpo })
+    else await api('be_respostas', { method: 'POST', prefer: 'return=minimal', body: corpo })
+    await registrarLog('email', id ? 'Resposta de e-mail editada' : 'Resposta de e-mail criada', { titulo: corpo.titulo, tipo: (EML.temas.find(t => t.id === corpo.tema_id) || {}).nome })
+    await carregarEmails(); fecharModal(); renderEmails(); toast('✓ Resposta salva')
+  } catch (e) { toast('Erro: ' + e.message, true) }
+}
+async function alternarEmlResposta(id) {
+  const r = EML.respostas.find(x => x.id === id), ativo = r.ativo === false
+  try { await api(`be_respostas?id=eq.${id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ativo, atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email } })
+    await registrarLog('email', ativo ? 'Resposta de e-mail reativada' : 'Resposta de e-mail desativada', { titulo: r.titulo }); await carregarEmails(); renderEmails() }
+  catch (e) { toast('Erro: ' + e.message, true) }
+}
+async function excluirEmlResposta(id) {
+  const r = EML.respostas.find(x => x.id === id)
+  if (!confirm(`Excluir a resposta "${r.titulo}"? Se só quiser tirar do painel por um tempo, use Desativar.`)) return
+  try { await api(`be_respostas?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }); await registrarLog('email', 'Resposta de e-mail excluída', { titulo: r.titulo, texto: r.texto }); await carregarEmails(); renderEmails(); toast('✓ Excluída') }
+  catch (e) { toast('Erro: ' + e.message, true) }
+}
+
+function modalEmlAssinatura() {
+  abrirModal(`<h3>✍️ Assinatura padrão</h3>
+    <div class="m-sub">Entra no lugar de <span class="mono">{assinatura}</span> em todas as respostas.</div>
+    <textarea id="ea-txt" rows="7" style="width:100%">${esc(EML.config.assinatura || '')}</textarea>
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" onclick="salvarEmlAssinatura()">Salvar</button></div>`)
+}
+async function salvarEmlAssinatura() {
+  const valor = document.getElementById('ea-txt').value.trim()
+  if (!valor) { toast('A assinatura não pode ficar vazia.', true); return }
+  try {
+    await api('be_config?on_conflict=chave', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { chave: 'assinatura', valor, atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email } })
+    await registrarLog('email', 'Assinatura de e-mail alterada', { valor }); await carregarEmails(); fecharModal(); renderEmails(); toast('✓ Assinatura salva')
+  } catch (e) { toast('Erro: ' + e.message, true) }
+}
+
+// ── cópia / importação (formato que o prompt da análise devolve) ──
+function emlParaJson() {
+  return { contatos: [...EML.contatos].sort(emlOrdC).map(c => ({ area: c.area, emails: emlLista(c.emails), responsavel: c.responsavel || '', telefone: c.telefone || '', observacao: c.observacao || '', ordem: c.ordem, ativo: c.ativo !== false })),
+    temas: [...EML.temas].sort(emlOrd).map(t => ({ nome: t.nome, cor: t.cor, palavras: emlLista(t.palavras), urgente: !!t.urgente, canais_padrao: emlLista(t.canais_padrao), ordem: t.ordem, ativo: t.ativo !== false, contato: emlAreaCurta(t.contato_id) || null,
+    respostas: EML.respostas.filter(r => r.tema_id === t.id).sort(emlOrd).map(r => ({ titulo: r.titulo, texto: r.texto, canais: emlLista(r.canais), ordem: r.ordem, ativo: r.ativo !== false, assunto: r.assunto || '', contato: emlAreaCurta(r.contato_id) || null })) })),
+    assinatura: EML.config.assinatura || '' }
+}
+function exportarEml() {
+  const blob = new Blob([JSON.stringify(emlParaJson(), null, 2)], { type: 'application/json' })
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `respostas_email_${new Date().toISOString().slice(0, 10)}.json`; a.click()
+}
+let EML_IMPORT = null
+function modalEmlImportar() {
+  EML_IMPORT = null
+  abrirModal(`<h3>📥 Importar tipos e respostas</h3>
+    <div class="m-sub">Cole o JSON que a análise do Claude devolveu (ou escolha um arquivo .json baixado daqui).</div>
+    <input type="file" accept=".json,application/json" onchange="this.files[0] && this.files[0].text().then(t => { document.getElementById('ei-txt').value = t; emlLerImport() })">
+    <textarea id="ei-txt" rows="9" style="width:100%;margin-top:8px;font-family:monospace;font-size:12px" placeholder='{"temas":[{"nome":"...","palavras":["..."],"respostas":[{"titulo":"...","texto":"..."}]}]}' oninput="emlLerImport()"></textarea>
+    <div id="ei-res" style="font-size:13px;margin-top:8px"></div>
+    <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap">
+      <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="radio" name="ei-modo" value="add" checked>Adicionar aos que já existem (tipo com mesmo nome recebe as respostas novas)</label>
+      <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="radio" name="ei-modo" value="sub">Substituir tudo (apaga os atuais)</label>
+    </div>
+    <div class="modal-acoes"><button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn btn-pri" id="ei-btn" disabled onclick="importarEml()">Importar</button></div>`, true)
+}
+function emlLerImport() {
+  const res = document.getElementById('ei-res'), btn = document.getElementById('ei-btn')
+  EML_IMPORT = null; btn.disabled = true
+  let txt = document.getElementById('ei-txt').value.trim()
+  if (!txt) { res.innerHTML = ''; return }
+  const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) txt = m[1]           // aceita o JSON dentro de bloco de código
+  const i = txt.indexOf('{'), j = txt.lastIndexOf('}'); if (i > 0 || j < txt.length - 1) txt = txt.slice(i, j + 1)
+  try {
+    const d = JSON.parse(txt), temas = Array.isArray(d) ? d : d.temas
+    if (!Array.isArray(temas) || !temas.length) throw new Error('não achei a lista "temas"')
+    const lista = v => Array.isArray(v) ? v.map(String) : emlLista(v)
+    const okCanal = new Set(EML_CANAIS.map(c => c[0]))
+    const contatos = (Array.isArray(d.contatos) ? d.contatos : []).filter(c => c && String(c.area || '').trim() && lista(c.emails).length).map((c, k) => ({
+      area: String(c.area).trim(), emails: lista(c.emails).join(', '), responsavel: String(c.responsavel || ''), telefone: String(c.telefone || ''), observacao: String(c.observacao || ''),
+      ordem: Number.isFinite(+c.ordem) && c.ordem != null ? +c.ordem : k + 1, ativo: c.ativo !== false }))
+    const txtOuNulo = v => v ? String(v).trim() : null
+    EML_IMPORT = { contatos, assinatura: typeof d.assinatura === 'string' ? d.assinatura.trim() : '', temas: temas.map((t, k) => {
+      if (!t || !String(t.nome || '').trim()) throw new Error(`o tipo nº ${k + 1} está sem nome`)
+      return { nome: String(t.nome).trim(), cor: /^#[0-9a-f]{6}$/i.test(t.cor || '') ? t.cor : '#475569', palavras: lista(t.palavras).map(emlNorm).filter(Boolean).join(','),
+        urgente: !!t.urgente, canais_padrao: lista(t.canais_padrao).map(x => x.toLowerCase()).filter(x => okCanal.has(x)).join(','), ordem: Number.isFinite(+t.ordem) && t.ordem !== '' && t.ordem != null ? +t.ordem : k + 1, ativo: t.ativo !== false, contato: txtOuNulo(t.contato),
+        respostas: (t.respostas || []).filter(r => r && String(r.texto || '').trim()).map((r, n) => ({ titulo: String(r.titulo || `Resposta ${n + 1}`).trim(), texto: String(r.texto),
+          canais: lista(r.canais).map(x => x.toLowerCase()).filter(x => okCanal.has(x)).join(','), ordem: Number.isFinite(+r.ordem) && r.ordem != null ? +r.ordem : n + 1, ativo: r.ativo !== false,
+          assunto: String(r.assunto || '').trim(), contato: txtOuNulo(r.contato) })) }
+    }) }
+    const nR = EML_IMPORT.temas.reduce((s, t) => s + t.respostas.length, 0)
+    const novos = EML_IMPORT.temas.filter(t => !EML.temas.find(x => emlNorm(x.nome) === emlNorm(t.nome))).length
+    const areasRef = [...new Set(EML_IMPORT.temas.flatMap(t => [t.contato, ...t.respostas.map(r => r.contato)]).filter(Boolean))]
+    const semArea = areasRef.filter(a => !contatos.find(c => emlNorm(c.area) === emlNorm(a)) && !EML.contatos.find(c => emlNorm(c.area) === emlNorm(a)))
+    res.innerHTML = `<div class="alerta alerta-info">Li <b>${EML_IMPORT.temas.length} tipos</b>, <b>${nR} respostas</b>${contatos.length ? `, <b>${contatos.length} áreas</b>` : ''}${EML_IMPORT.assinatura ? ' e uma assinatura' : ''}: ${EML_IMPORT.temas.map(t => `${esc(t.nome)} (${t.respostas.length})`).join(' · ')}.<br>
+      Ao <b>adicionar</b>: ${novos} tipo(s) novo(s), ${EML_IMPORT.temas.length - novos} já existe(m) e recebe(m) as respostas. Ao <b>substituir</b>: os ${EML.temas.length} tipos e ${EML.respostas.length} respostas atuais são apagados.${contatos.length ? ' As áreas com o mesmo nome são atualizadas e as novas, criadas (nenhuma área é apagada).' : ''}</div>
+      ${semArea.length ? `<div class="alerta alerta-aviso" style="margin-top:6px">Áreas citadas que não existem e vão ficar em branco: ${semArea.map(esc).join(', ')}.</div>` : ''}
+      ${EML.erroContatos && (contatos.length || areasRef.length) ? '<div class="alerta alerta-aviso" style="margin-top:6px">A tabela de áreas ainda não existe: áreas e assuntos serão ignorados. Rode o SQL novo antes.</div>' : ''}`
+    btn.disabled = false
+  } catch (e) { res.innerHTML = `<div class="alerta alerta-aviso">Não consegui ler: ${esc(e.message)}</div>` }
+}
+async function importarEml() {
+  if (!EML_IMPORT) return
+  const modo = document.querySelector('input[name="ei-modo"]:checked').value
+  if (modo === 'sub' && !confirm(`Apagar os ${EML.temas.length} tipos e ${EML.respostas.length} respostas atuais e colocar os importados? Antes de apagar eu baixo uma cópia do que existe hoje.`)) return
+  if (modo === 'sub' && EML.temas.length) exportarEml()
+  const btn = document.getElementById('ei-btn'); btn.disabled = true; btn.textContent = 'Importando…'
+  const quem = { atualizado_em: new Date().toISOString(), atualizado_por: SESSAO && SESSAO.email }
+  try {
+    const comAreas = !EML.erroContatos
+    let nC = 0
+    if (comAreas) for (const c of EML_IMPORT.contatos) {      // áreas: atualiza a de mesmo nome, cria as novas
+      const ex = EML.contatos.find(x => emlNorm(x.area) === emlNorm(c.area))
+      if (ex) await api(`be_contatos?id=eq.${ex.id}`, { method: 'PATCH', prefer: 'return=minimal', body: { ...c, ...quem } })
+      else { const [nov] = await api('be_contatos', { method: 'POST', prefer: 'return=representation', body: { ...c, ...quem } }); EML.contatos.push(nov); nC++ }
+    }
+    const idArea = nome => { if (!comAreas || !nome) return null; const c = EML.contatos.find(x => emlNorm(x.area) === emlNorm(nome)); return c ? c.id : null }
+    if (modo === 'sub') await api('be_temas?id=gt.0', { method: 'DELETE', prefer: 'return=minimal' })   // respostas vão junto (cascade)
+    let nT = 0, nR = 0
+    for (const t of EML_IMPORT.temas) {
+      const { respostas, contato, ...dadosTema } = t
+      if (comAreas) dadosTema.contato_id = idArea(contato)
+      let alvo = modo === 'add' ? EML.temas.find(x => emlNorm(x.nome) === emlNorm(t.nome)) : null
+      if (!alvo) { [alvo] = await api('be_temas', { method: 'POST', prefer: 'return=representation', body: { ...dadosTema, ...quem } }); nT++ }
+      const linhas = respostas.map(({ contato, assunto, ...r }) => ({ ...r, ...(comAreas ? { assunto, contato_id: idArea(contato) } : {}), tema_id: alvo.id, ...quem }))
+      if (linhas.length) { await api('be_respostas', { method: 'POST', prefer: 'return=minimal', body: linhas }); nR += linhas.length }
+    }
+    if (EML_IMPORT.assinatura) await api('be_config?on_conflict=chave', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { chave: 'assinatura', valor: EML_IMPORT.assinatura, ...quem } })
+    await registrarLog('email', modo === 'sub' ? 'Tipos e respostas substituídos por importação' : 'Tipos e respostas importados', { tipos_novos: nT, respostas: nR, areas_novas: nC })
+    await carregarEmails(); fecharModal(); renderEmails(); toast(`✓ Importado: ${nT} tipo(s) novo(s), ${nR} resposta(s)${nC ? `, ${nC} área(s) nova(s)` : ''}`)
+  } catch (e) { toast('Erro: ' + e.message, true); await carregarEmails(); renderEmails(); btn.disabled = false; btn.textContent = 'Importar' }
+}
+
+
+// ════════════ EXTENSÃO (como instalar e como ela usa o que está aqui) ════════════
+function renderExtensao() {
+  document.getElementById('conteudo').innerHTML = `<div class="card">
+    <div class="card-titulo">🧩 A extensão do Expresso</div>
+    <div class="card-sub">O que é editado aqui aparece no painel do Expresso em até 10 minutos — ou na hora, clicando ⟳ no topo do painel. O rodapé do painel mostra "respostas: admin" quando já está usando o que está aqui.</div>
+    <div class="bloco-titulo" style="margin-top:6px">Instalar ou atualizar (Chrome / Edge)</div>
+    <ol style="font-size:13.5px;line-height:1.7;padding-left:20px;margin:6px 0 14px">
+      <li>Descompacte o arquivo <b>assistente-fomento-v….zip</b> numa pasta fixa (ex.: Documentos\\assistente-fomento). Na atualização, substitua os arquivos.</li>
+      <li>Abra <span class="mono">chrome://extensions</span> (no Edge: <span class="mono">edge://extensions</span>) e ligue o <b>Modo do desenvolvedor</b>.</li>
+      <li>Primeira vez: <b>Carregar sem compactação</b> e escolha a pasta. Atualização: botão de recarregar da extensão.</li>
+      <li>Aperte <b>F5</b> no Expresso.</li>
+    </ol>
+    <div class="bloco-titulo">Como o painel usa cada coisa daqui</div>
+    <ul style="font-size:13.5px;line-height:1.7;padding-left:20px;margin:6px 0 0">
+      <li><b>Tipos</b>: dão a etiqueta colorida na lista e escolhem as respostas sugeridas. Ordem: 1º tipo <b>urgente</b> com palavra no e-mail · 2º tipo <b>padrão do canal</b> · 3º palavra no <b>assunto</b> · 4º palavra no <b>texto</b> · senão "Outros".</li>
+      <li><b>Respostas</b>: aparecem na lista do painel, agrupadas pelo tipo. O <b>assunto</b> e a <b>área</b> da resposta (se tiver) valem na hora de responder/encaminhar.</li>
+      <li><b>Áreas</b>: a do tipo (ou da resposta) já vem escolhida no painel; o botão <b>Encaminhar</b> põe o e-mail dela no "Para".</li>
+      <li><b>Assinatura</b>: entra no lugar de {assinatura}. O Expresso coloca também a assinatura pessoal de quem envia, logo abaixo.</li>
+      <li><b>Responder</b> no painel: escolhe a caixa do Banco do Empreendedor no "De", põe o e-mail do cliente no "Para", o assunto e o texto. É só conferir e enviar.</li>
+    </ul>
+  </div>`
+}
+
+// ════════════ REGISTRO ════════════
+async function renderLog() {
+  const el = document.getElementById('conteudo')
+  el.innerHTML = '<div class="carregando"><div class="spinner"></div></div>'
+  try {
+    const l = await api('be_log?select=*&order=criado_em.desc&limit=300')
+    if (ABA !== 'log') return
+    el.innerHTML = `<div class="card"><div class="card-titulo">📜 Registro</div><div class="card-sub">Tudo o que foi alterado aqui (últimas 300 ações).</div>
+      <div class="tab-wrap"><table class="t"><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhes</th></tr></thead><tbody>
+      ${(l || []).map(x => `<tr><td style="white-space:nowrap">${new Date(x.criado_em).toLocaleString('pt-BR')}</td><td>${esc(x.usuario)}</td><td><b>${esc(x.acao)}</b></td><td class="mono" style="font-size:11.5px;max-width:620px;white-space:normal">${esc(JSON.stringify(x.detalhes))}</td></tr>`).join('') || '<tr><td colspan="4" class="vazio">Nenhuma ação registrada ainda.</td></tr>'}
+      </tbody></table></div></div>`
+  } catch(e) { el.innerHTML = `<div class="alerta alerta-erro">Não foi possível ler o registro: ${esc(e.message)}</div>` }
+}
+
+// ════════════ NAVEGAÇÃO ════════════
+let ABA = 'tipos'
+function irPara(aba) {
+  if (aba === 'acessos' && PERFIL !== 'admin') aba = 'tipos'
+  ABA = aba
+  document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba))
+  renderAba()
+  window.scrollTo(0, 0)
+}
+function renderAba() {
+  const el = document.getElementById('conteudo')
+  try {
+    if (ABA === 'tipos' || ABA === 'areas') { EML.vista = ABA === 'areas' ? 'areas' : 'tipos'; renderEmails() }
+    else if (ABA === 'extensao') renderExtensao()
+    else if (ABA === 'acessos') renderAcessos()
+    else if (ABA === 'log') renderLog()
+  } catch(e) {
+    console.error(e)
+    el.innerHTML = `<div class="alerta alerta-erro">Erro ao montar a tela: ${esc(e.message)}</div>`
+  }
+}
+
+// ════════════ INÍCIO ════════════
+async function iniciarApp() {
+  document.getElementById('tela-login').style.display = 'none'
+  document.getElementById('app').style.display = ''
+  document.getElementById('hdr-usuario').textContent = SESSAO.email || ''
+  document.getElementById('conteudo').innerHTML = '<div class="carregando"><div class="spinner"></div>Verificando o seu acesso…</div>'
+  try { PERFIL = await descobrirPerfil() }
+  catch(e) {
+    document.getElementById('conteudo').innerHTML = /be_perfil|PGRST202|404/.test(e.message)
+      ? `<div class="alerta alerta-aviso">O banco ainda não foi preparado: rode o <b>assistente_emails.sql</b> no Supabase (projeto byvqsjhslfdblmiymksf) e entre de novo.</div>`
+      : `<div class="alerta alerta-erro">Não consegui verificar o seu acesso: ${esc(e.message)}</div>`
+    return
+  }
+  if (!PERFIL) {
+    document.querySelectorAll('nav .aba').forEach(b => b.style.display = 'none')
+    document.getElementById('conteudo').innerHTML = `<div class="card"><div class="card-titulo">🔒 Sem acesso</div>
+      <p style="font-size:13.5px">O e-mail <b>${esc(SESSAO.email)}</b> tem login, mas ainda não foi liberado aqui (ou foi desativado). Peça a um administrador para liberar em <b>🔐 Acessos</b>.</p>
+      <button class="btn" style="margin-top:12px" onclick="sair()">Sair</button></div>`
+    return
+  }
+  aplicarPerfil()
+  irPara(ABA)
+}
+// Dica do "?" — fica por cima de tudo e não é cortada pelas tabelas
+function mostrarDica(el) {
+  const d = document.getElementById('dica')
+  d.textContent = el.dataset.ajuda
+  d.style.display = 'block'
+  const r = el.getBoundingClientRect(), w = d.offsetWidth, hh = d.offsetHeight
+  let x = r.left + r.width / 2 - w / 2, y = r.top - hh - 8
+  if (y < 8) y = r.bottom + 8
+  x = Math.max(8, Math.min(x, window.innerWidth - w - 8))
+  d.style.left = x + 'px'; d.style.top = y + 'px'
+}
+function esconderDica() { document.getElementById('dica').style.display = 'none' }
+document.addEventListener('mouseover', e => { const a = e.target.closest && e.target.closest('.ajuda'); if (a) mostrarDica(a) })
+document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.ajuda')) esconderDica() })
+document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('ajuda')) mostrarDica(e.target) })
+document.addEventListener('focusout', esconderDica)
+document.addEventListener('scroll', esconderDica, true)
+
+;(function () {
+  const s = ler('be_admin_sessao')
+  if (s) { try { SESSAO = JSON.parse(s) } catch(e) { SESSAO = null } }
+  if (tratarLinkDoEmail()) return
+  if (SESSAO && SESSAO.refresh_token) iniciarApp()
+  else document.getElementById('tela-login').style.display = 'flex'
+})()
+</script>
+</body>
+</html>
